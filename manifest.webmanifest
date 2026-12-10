@@ -1,0 +1,29 @@
+{
+  "name": "TYPE FIGHTER: KEYBOARD CLASH",
+  "short_name": "TypeFighter",
+  "description": "ローマ字入力で戦う、格闘ゲーム風タイピングゲーム。",
+  "lang": "ja",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14102b",
+  "theme_color": "#14102b",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

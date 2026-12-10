@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TYPE FIGHTER: KEYBOARD CLASH</title>
+<meta name="description" content="ローマ字入力で戦う、格闘ゲーム風タイピングゲーム。オフラインでも遊べるPWA。">
+<meta name="theme-color" content="#14102b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="normal">
+<a class="skip-link" href="#app">ゲーム本体へ移動</a>
+
+<noscript>
+  <p class="noscript">このゲームはJavaScriptが必要です。JavaScriptを有効にしてください。</p>
+</noscript>
+
+<div id="app" class="app" tabindex="-1">
+
+  <!-- 通知バー(オフライン/更新/インストール) -->
+  <div id="notice-bar" class="notice-bar" role="status" aria-live="polite" hidden>
+    <span id="notice-text"></span>
+    <span class="notice-actions">
+      <button type="button" id="notice-action" class="btn small" hidden></button>
+      <button type="button" id="notice-close" class="btn small ghost" aria-label="通知を閉じる">閉じる</button>
+    </span>
+  </div>
+
+  <!-- 1. 起動画面 -->
+  <section class="screen" data-screen="boot" aria-labelledby="boot-title">
+    <div class="center-box">
+      <h1 id="boot-title" class="logo" data-game-title>TYPE FIGHTER: KEYBOARD CLASH</h1>
+      <p class="blink-soft">読み込み中…</p>
+      <p class="hint">ブラウザの音声は、最初のキー入力またはクリック後に有効になります。</p>
+    </div>
+  </section>
+
+  <!-- 2. タイトル画面 -->
+  <section class="screen" data-screen="title" aria-labelledby="title-heading" hidden>
+    <div class="title-stage">
+      <div class="title-bg" aria-hidden="true"></div>
+      <h1 id="title-heading" class="logo big" data-game-title>TYPE FIGHTER: KEYBOARD CLASH</h1>
+      <p class="tagline">打て。決めろ。キーボードが、君の拳だ。</p>
+      <p class="mobile-warn" id="mobile-warn" hidden>📱 このゲームは<strong>物理キーボード推奨</strong>です。</p>
+      <nav class="menu" aria-label="メインメニュー">
+        <button type="button" class="btn primary" data-action="start">ゲーム開始</button>
+        <button type="button" class="btn" data-action="howto">遊び方</button>
+        <button type="button" class="btn" data-action="ranking">ランキング</button>
+        <button type="button" class="btn" data-action="settings">設定</button>
+        <button type="button" class="btn" data-action="credits">ライセンス・クレジット</button>
+        <button type="button" class="btn ghost" id="install-btn" data-action="install" hidden>アプリとしてインストール</button>
+      </nav>
+      <p class="key-guide">↑↓ / W S:選択 ・ Enter:決定 ・ Esc:戻る</p>
+      <p class="net-state" id="net-state" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 3. モード・難易度選択 -->
+  <section class="screen" data-screen="difficulty" aria-labelledby="diff-heading" hidden>
+    <h2 id="diff-heading" class="screen-title">難易度を選択</h2>
+    <div class="card-row" id="difficulty-list" role="radiogroup" aria-label="難易度"></div>
+    <p class="key-guide">←→ / A D:選択 ・ Enter:決定 ・ Esc:戻る</p>
+    <div class="row">
+      <button type="button" class="btn ghost" data-action="back">戻る</button>
+    </div>
+  </section>
+
+  <!-- 4. キャラクター選択 -->
+  <section class="screen" data-screen="character" aria-labelledby="char-heading" hidden>
+    <h2 id="char-heading" class="screen-title">キャラクターを選択</h2>
+    <div class="card-row" id="character-list" role="radiogroup" aria-label="キャラクター"></div>
+    <p class="key-guide">←→ / A D:選択 ・ Enter:決定 ・ Esc:戻る</p>
+    <div class="row">
+      <button type="button" class="btn ghost" data-action="back">戻る</button>
+    </div>
+  </section>
+
+  <!-- 5. 遊び方 -->
+  <section class="screen" data-screen="howto" aria-labelledby="howto-heading" hidden>
+    <h2 id="howto-heading" class="screen-title">遊び方</h2>
+    <div class="panel scroll">
+      <ol class="howto-list">
+        <li><strong>攻撃</strong>:表示された日本語の文を<strong>ローマ字</strong>で打ち切ると攻撃。速く・正確なほど大ダメージ。</li>
+        <li><strong>コンボ</strong>:ミスなしで連続成功するとコンボ増加。倍率は上限あり。ミス・時間切れ・被弾で途切れます。</li>
+        <li><strong>防御</strong>:敵が <span class="tag tag-guard">⚠ 攻撃予告</span> を出したら、表示された<strong>防御課題</strong>を猶予時間内に打てば防御。素早く打つとカウンター。</li>
+        <li><strong>必殺技</strong>:ゲージが満タンで <kbd>Tab</kbd> キー。専用の長文を打ち、成績で「失敗/成功/大成功」が決まります。</li>
+        <li><strong>ミス</strong>:間違えたキーはミスとして記録。設定で「その場で継続」か「その文を最初から」を選べます。</li>
+        <li><strong>勝利</strong>:敵のHPを0に。4人の挑戦者を倒し、最終ボスを撃破しよう。</li>
+      </ol>
+      <h3>操作キー</h3>
+      <table class="keys">
+        <tbody>
+          <tr><th scope="row">メニュー選択</th><td>↑↓←→ / W A S D</td></tr>
+          <tr><th scope="row">決定</th><td>Enter</td></tr>
+          <tr><th scope="row">戻る / ポーズ</th><td>Esc</td></tr>
+          <tr><th scope="row">必殺技</th><td>Tab(ゲージ満タン時)</td></tr>
+          <tr><th scope="row">入力</th><td>英数字(IMEはオフ/半角英数に)</td></tr>
+          <tr><th scope="row">1文字消す</th><td>Backspace(設定で許可時)</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">📱 スマートフォンでは物理キーボードの接続を推奨します。</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn primary" data-action="back">戻る</button>
+    </div>
+  </section>
+
+  <!-- 6. 設定 -->
+  <section class="screen" data-screen="settings" aria-labelledby="settings-heading" hidden>
+    <h2 id="settings-heading" class="screen-title">設定</h2>
+    <form id="settings-form" class="panel scroll settings-form" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend>音量</legend>
+        <label>マスター音量 <output id="out-master"></output>
+          <input type="range" id="set-master" min="0" max="100" step="5"></label>
+        <label>BGM音量 <output id="out-bgm"></output>
+          <input type="range" id="set-bgm" min="0" max="100" step="5"></label>
+        <label>効果音量 <output id="out-sfx"></output>
+          <input type="range" id="set-sfx" min="0" max="100" step="5"></label>
+        <label class="check"><input type="checkbox" id="set-mute"> ミュート</label>
+      </fieldset>
+      <fieldset>
+        <legend>演出</legend>
+        <label class="check"><input type="checkbox" id="set-shake"> 画面振動</label>
+        <label>アニメーション量
+          <select id="set-anim">
+            <option value="full">標準</option>
+            <option value="reduced">控えめ</option>
+            <option value="off">なし</option>
+          </select></label>
+        <label>パーティクル量
+          <select id="set-particles">
+            <option value="high">多い</option>
+            <option value="mid">標準</option>
+            <option value="low">少ない</option>
+            <option value="off">なし</option>
+          </select></label>
+        <label class="check"><input type="checkbox" id="set-simple-special"> 必殺技演出を簡略化</label>
+        <label class="check"><input type="checkbox" id="set-contrast"> ハイコントラスト表示</label>
+      </fieldset>
+      <fieldset>
+        <legend>入力</legend>
+        <label>ミス時の入力継続方法
+          <select id="set-miss">
+            <option value="continue">その場で継続(ミスは記録)</option>
+            <option value="restart">その文を最初から</option>
+          </select></label>
+        <label class="check"><input type="checkbox" id="set-backspace"> Backspaceを許可</label>
+        <label class="check"><input type="checkbox" id="set-guide"> ローマ字入力ガイドを表示</label>
+      </fieldset>
+      <fieldset>
+        <legend>その他</legend>
+        <label>既定の難易度
+          <select id="set-difficulty">
+            <option value="easy">EASY</option>
+            <option value="normal">NORMAL</option>
+            <option value="hard">HARD</option>
+          </select></label>
+        <button type="button" class="btn" id="fullscreen-btn">フルスクリーン切替</button>
+        <button type="button" class="btn danger" id="reset-settings-btn">設定を初期化</button>
+      </fieldset>
+    </form>
+    <div class="row">
+      <button type="button" class="btn primary" data-action="back">戻る</button>
+    </div>
+  </section>
+
+  <!-- 7. 対戦前演出 -->
+  <section class="screen" data-screen="intro" aria-labelledby="intro-heading" hidden>
+    <div class="intro-stage" id="intro-stage">
+      <p class="stage-no" id="intro-stage-no"></p>
+      <h2 id="intro-heading" class="vs-title"><span id="intro-player"></span> <em>VS</em> <span id="intro-enemy"></span></h2>
+      <div class="intro-fighters" aria-hidden="true">
+        <div class="fighter-art" id="intro-player-art"></div>
+        <div class="fighter-art enemy" id="intro-enemy-art"></div>
+      </div>
+      <p class="enemy-line" id="intro-line"></p>
+      <p class="enemy-skill" id="intro-skill"></p>
+      <p class="key-guide">Enter:スキップ</p>
+    </div>
+  </section>
+
+  <!-- 8. バトル画面 -->
+  <section class="screen battle" data-screen="battle" aria-label="バトル画面" hidden>
+    <div class="battle-stage" id="battle-stage">
+      <div class="stage-bg" id="stage-bg" aria-hidden="true"></div>
+      <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+      <header class="hud-top">
+        <div class="hud-side hud-player">
+          <div class="hud-name"><span id="hud-player-name">PLAYER</span></div>
+          <div class="bar hp" role="progressbar" aria-label="プレイヤーHP" aria-valuemin="0" aria-valuemax="100" id="hp-player-wrap">
+            <div class="bar-fill" id="hp-player"></div>
+            <span class="bar-text" id="hp-player-text"></span>
+          </div>
+          <div class="bar sp" role="progressbar" aria-label="プレイヤー必殺技ゲージ" aria-valuemin="0" aria-valuemax="100" id="sp-player-wrap">
+            <div class="bar-fill" id="sp-player"></div>
+            <span class="bar-text" id="sp-player-text"></span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="stage-label" id="hud-stage">STAGE 1</div>
+          <div class="timer" id="hud-timer" aria-label="残り時間">--</div>
+        </div>
+        <div class="hud-side hud-enemy">
+          <div class="hud-name"><span id="hud-enemy-name">ENEMY</span></div>
+          <div class="bar hp enemy" role="progressbar" aria-label="敵HP" aria-valuemin="0" aria-valuemax="100" id="hp-enemy-wrap">
+            <div class="bar-fill" id="hp-enemy"></div>
+            <span class="bar-text" id="hp-enemy-text"></span>
+          </div>
+          <div class="bar sp enemy" role="progressbar" aria-label="敵ガードゲージ" aria-valuemin="0" aria-valuemax="100" id="sp-enemy-wrap">
+            <div class="bar-fill" id="sp-enemy"></div>
+            <span class="bar-text" id="sp-enemy-text"></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="arena" aria-hidden="true">
+        <div class="fighter player" id="fighter-player"></div>
+        <div class="fighter enemy" id="fighter-enemy"></div>
+        <div class="float-layer" id="float-layer"></div>
+        <div class="combo-pop" id="combo-pop"></div>
+        <div class="banner" id="banner"></div>
+        <div class="cutin" id="cutin"></div>
+      </div>
+
+      <div class="status-row">
+        <span class="status-chip" id="hud-state">状態:待機</span>
+        <span class="status-chip" id="hud-enemy-skill">敵能力:-</span>
+        <span class="status-chip warn" id="hud-warning" hidden>⚠ HP危険</span>
+      </div>
+
+      <div class="task-area" id="task-area">
+        <div class="task-kind" id="task-kind">⚔ 攻撃課題</div>
+        <div class="task-timer" id="task-timer-wrap" hidden>
+          <div class="task-timer-fill" id="task-timer-fill"></div>
+        </div>
+        <p class="task-ja" id="task-ja" lang="ja"></p>
+        <p class="task-yomi" id="task-yomi" lang="ja"></p>
+        <p class="task-roma" id="task-roma" aria-label="入力対象ローマ字">
+          <span class="r-done" id="roma-done"></span><span class="r-cur" id="roma-cur"></span><span class="r-rest" id="roma-rest"></span>
+        </p>
+        <p class="miss-indicator" id="miss-indicator" role="status" aria-live="polite"></p>
+        <input id="type-input" class="type-input" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="タイピング入力欄(IMEをオフにして英数字を入力)" lang="en">
+        <p class="ime-warn" id="ime-warn" role="alert" hidden>⚠ IMEがオンの可能性があります。半角英数に切り替えてください。</p>
+        <button type="button" class="btn small focus-return" id="refocus-btn" hidden>クリックまたはEnterで入力を再開</button>
+      </div>
+
+      <footer class="hud-bottom">
+        <dl class="stats">
+          <div><dt>コンボ</dt><dd id="st-combo">0</dd></div>
+          <div><dt>最大</dt><dd id="st-maxcombo">0</dd></div>
+          <div><dt>スコア</dt><dd id="st-score">0</dd></div>
+          <div><dt>WPM</dt><dd id="st-wpm">0</dd></div>
+          <div><dt>正確性</dt><dd id="st-acc">100%</dd></div>
+        </dl>
+        <div class="hud-tools">
+          <span class="key-guide">Esc:ポーズ ・ Tab:必殺技 ・ <span id="bs-guide">Backspace:可</span></span>
+          <button type="button" class="btn small" id="battle-mute-btn" aria-pressed="false">🔊 音</button>
+          <button type="button" class="btn small" data-action="pause">ポーズ</button>
+        </div>
+      </footer>
+
+      <div class="battle-log" id="battle-log" aria-label="戦闘ログ"></div>
+      <div class="sr-only" id="sr-live" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 9. ポーズ画面 -->
+  <section class="screen overlay" data-screen="pause" aria-labelledby="pause-heading" hidden>
+    <div class="center-box panel">
+      <h2 id="pause-heading" class="screen-title">ポーズ中</h2>
+      <nav class="menu" aria-label="ポーズメニュー">
+        <button type="button" class="btn primary" data-action="resume">再開</button>
+        <button type="button" class="btn" data-action="retry">最初からやり直す</button>
+        <button type="button" class="btn" data-action="pause-settings">設定</button>
+        <button type="button" class="btn ghost" data-action="to-title">タイトルへ戻る</button>
+      </nav>
+      <p class="key-guide">↑↓:選択 ・ Enter:決定 ・ Esc:再開</p>
+    </div>
+  </section>
+
+  <!-- 10. 勝利画面 -->
+  <section class="screen" data-screen="victory" aria-labelledby="victory-heading" hidden>
+    <div class="center-box">
+      <h2 id="victory-heading" class="result-title win">K.O. 勝利!</h2>
+      <p id="victory-line" class="enemy-line"></p>
+      <dl class="result-grid" id="victory-stats"></dl>
+      <nav class="menu" aria-label="勝利後メニュー">
+        <button type="button" class="btn primary" data-action="next-stage">次へ進む</button>
+      </nav>
+      <p class="key-guide">Enter:決定</p>
+    </div>
+  </section>
+
+  <!-- 11. 敗北画面 -->
+  <section class="screen" data-screen="defeat" aria-labelledby="defeat-heading" hidden>
+    <div class="center-box">
+      <h2 id="defeat-heading" class="result-title lose">敗北…</h2>
+      <p id="defeat-reason" class="enemy-line"></p>
+      <dl class="result-grid" id="defeat-stats"></dl>
+      <nav class="menu" aria-label="敗北後メニュー">
+        <button type="button" class="btn primary" data-action="retry">リトライ</button>
+        <button type="button" class="btn" data-action="change-difficulty">難易度を変更</button>
+        <button type="button" class="btn ghost" data-action="to-title">タイトルへ戻る</button>
+      </nav>
+      <p class="key-guide">↑↓:選択 ・ Enter:決定</p>
+    </div>
+  </section>
+
+  <!-- 12. ステージ間結果画面 -->
+  <section class="screen" data-screen="stageResult" aria-labelledby="sr-heading" hidden>
+    <div class="center-box">
+      <h2 id="sr-heading" class="screen-title">ステージ結果</h2>
+      <p class="rank-big" id="sr-rank" aria-label="ステージ評価">-</p>
+      <dl class="result-grid" id="sr-stats"></dl>
+      <nav class="menu" aria-label="ステージ結果メニュー">
+        <button type="button" class="btn primary" data-action="continue">次の対戦へ</button>
+        <button type="button" class="btn ghost" data-action="to-title">タイトルへ戻る</button>
+      </nav>
+      <p class="key-guide">Enter:決定</p>
+    </div>
+  </section>
+
+  <!-- 13. 最終結果画面 -->
+  <section class="screen" data-screen="final" aria-labelledby="final-heading" hidden>
+    <div class="center-box">
+      <h2 id="final-heading" class="result-title win">GAME CLEAR!</h2>
+      <p class="rank-big" id="final-rank" aria-label="総合ランク">-</p>
+      <dl class="result-grid" id="final-stats"></dl>
+      <p class="save-state" id="save-state" role="status" aria-live="polite"></p>
+      <nav class="menu" aria-label="最終結果メニュー">
+        <button type="button" class="btn primary" data-action="ranking">ランキングを見る</button>
+        <button type="button" class="btn" data-action="retry-all">もう一度遊ぶ</button>
+        <button type="button" class="btn ghost" data-action="to-title">タイトルへ戻る</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 14. ローカルランキング -->
+  <section class="screen" data-screen="ranking" aria-labelledby="rank-heading" hidden>
+    <h2 id="rank-heading" class="screen-title">ローカルランキング</h2>
+    <p class="hint">このブラウザ内にだけ保存されます(オンラインランキングではありません)。</p>
+    <div class="panel scroll">
+      <table class="rank-table">
+        <thead>
+          <tr><th scope="col">順位</th><th scope="col">スコア</th><th scope="col">ランク</th><th scope="col">難易度</th><th scope="col">キャラ</th><th scope="col">WPM</th><th scope="col">正確性</th><th scope="col">最大コンボ</th><th scope="col">時間</th><th scope="col">日付</th></tr>
+        </thead>
+        <tbody id="rank-body"></tbody>
+      </table>
+      <p id="rank-empty" class="hint" hidden>まだ記録がありません。</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn danger" id="clear-ranking-btn">記録を消去</button>
+      <button type="button" class="btn primary" data-action="back">戻る</button>
+    </div>
+  </section>
+
+  <!-- 15. ライセンス・クレジット -->
+  <section class="screen" data-screen="credits" aria-labelledby="credits-heading" hidden>
+    <h2 id="credits-heading" class="screen-title">ライセンス・クレジット</h2>
+    <div class="panel scroll">
+      <p>本ゲームのキャラクター、背景、効果音、BGMはすべてこのプロジェクト用に作成したオリジナルです(CSS / SVG / Canvas / Web Audio APIによる生成)。</p>
+      <ul>
+        <li>画像素材:外部素材は使用していません</li>
+        <li>音源:外部素材は使用していません(Web Audio APIによる生成音)</li>
+        <li>フォント:端末標準フォントを使用(外部フォントなし)</li>
+      </ul>
+      <p>詳細はリポジトリ内の <code>LICENSES.md</code> を参照してください。</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn primary" data-action="back">戻る</button>
+    </div>
+  </section>
+
+  <!-- エラー画面(回復用) -->
+  <section class="screen" data-screen="error" aria-labelledby="error-heading" hidden>
+    <div class="center-box panel">
+      <h2 id="error-heading" class="screen-title">問題が発生しました</h2>
+      <p id="error-text">ゲームを続けるため、タイトルへ戻ります。</p>
+      <button type="button" class="btn primary" data-action="to-title">タイトルへ戻る</button>
+    </div>
+  </section>
+
+  <div id="transition" class="transition" aria-hidden="true"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

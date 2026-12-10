@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="TYPE FIGHTER アイコン">
+  <title>TYPE FIGHTER</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2170"/>
+      <stop offset="1" stop-color="#14102b"/>
+    </linearGradient>
+    <linearGradient id="key" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset="1" stop-color="#ffb81f"/>
+    </linearGradient>
+  </defs>
+  <!-- maskable対応: 重要な図形は中央80%以内 -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="190" fill="#b3261e" opacity=".35"/>
+  <!-- 稲妻風の斜線 -->
+  <polygon points="300,70 190,270 250,270 210,440 330,220 268,220" fill="#4de1ff" opacity=".9"/>
+  <!-- キーキャップ -->
+  <rect x="136" y="176" width="240" height="190" rx="32" fill="#000" opacity=".5" transform="translate(8 10)"/>
+  <rect x="136" y="176" width="240" height="190" rx="32" fill="url(#key)" stroke="#000" stroke-width="10"/>
+  <rect x="160" y="196" width="192" height="130" rx="20" fill="#fff3c2" stroke="#000" stroke-width="6"/>
+  <!-- 拳(シンプルな図形): 4つの指と親指 -->
+  <g fill="#14102b" stroke="#000" stroke-width="4">
+    <rect x="182" y="222" width="30" height="46" rx="12"/>
+    <rect x="216" y="214" width="30" height="54" rx="12"/>
+    <rect x="250" y="214" width="30" height="54" rx="12"/>
+    <rect x="284" y="222" width="30" height="46" rx="12"/>
+    <rect x="190" y="262" width="130" height="44" rx="16"/>
+  </g>
+  <text x="256" y="420" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" font-weight="900" fill="#ffd447" stroke="#000" stroke-width="6" paint-order="stroke">TYPE</text>
+</svg>
